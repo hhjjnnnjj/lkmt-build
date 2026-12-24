@@ -1,0 +1,27 @@
+name: Build LKMT by DDK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: 'Build by DDK'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kmi: [ android13-5.15 ]
+    container:
+      image: ghcr.io/ylarod/ddk:${{ matrix.kmi }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build
+        run: |
+          export KDIR=$KERNEL_SRC
+          gcc --version 2>/dev/null | head -1 || true
+          echo KDIR=$KDIR
+          ls $KDIR | head -5
+      - name: Show kdir
+        run: echo done
