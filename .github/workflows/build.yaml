@@ -1,4 +1,31 @@
 name: Build LKMT by DDK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: 'Build by DDK'
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/ylarod/ddk:android13-5.15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cd kernel
+          export KDIR=$KERNEL_SRC
+          make -f Makefile.ddk modules
+          llvm-strip -d lkmt.ko || true
+          ls -la lkmt.ko
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: android13-5.15_arm64_lkmt.ko
+          path: kernel/lkmt.ko
+          if-no-files-found: error
+name: Build LKMT by DDK
 on:
   workflow_dispatch:
 
